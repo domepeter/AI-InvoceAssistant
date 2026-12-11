@@ -1,0 +1,17 @@
+[project]
+name = "szamla-agent"
+version = "0.1.0"
+description = "Számlák rendszerezése és adatkinyerése LangChain-nel"
+requires-python = ">=3.11"
+dependencies = [
+    "langchain>=1.0",
+    "langchain-openai",
+    "pydantic>=2",
+    "pymupdf",
+    "openpyxl",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+# Szkennelt számlákhoz (a Tesseract programot külön kell telepíteni)
+ocr = ["pytesseract", "pillow"]

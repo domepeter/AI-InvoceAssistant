@@ -1,0 +1,21 @@
+# szamla-agent
+
+Számlák (PDF/JPG/PNG) rendszerezése: szövegkinyerés, LLM-es adatkinyerés
+(szolgáltató, időszak, összeg), másolás `év\típus\` mappákba, Excel riport.
+Az eredeti fájlok nem változnak, csak másolat készül.
+
+## Használat
+
+```powershell
+uv sync                      # (opcionális OCR-hez: uv sync --extra ocr)
+copy .env.example .env       # majd írd be az OPENAI_API_KEY-t
+uv run python main.py --in D:\szamlak --out D:\rendezett --dry-run --limit 10
+uv run python main.py --in D:\szamlak --out D:\rendezett
+```
+
+- `--dry-run`: csak kiírja, mit tenne (az LLM-et így is hívja).
+- `--limit N`: legfeljebb N új fájlt dolgoz fel (kis mintához).
+- Újrafuttatható: a már feldolgozott fájlokat (hash alapján) kihagyja.
+- Kimenet: `<out>\<év>\<típus>\...`, `<out>\_ellenorzendo\` (bizonytalan esetek),
+  `<out>\szamlak.xlsx` (riport), `<out>\state.json` (feldolgozási állapot).
+- Szkennelt számlákhoz kell az OCR extra és a Tesseract program (hun+eng nyelvvel).
