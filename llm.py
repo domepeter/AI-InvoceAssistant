@@ -13,7 +13,8 @@ SYSTEM_PROMPT = (
     "Csak a megadott szövegben szereplő adatot add vissza. "
     "Ha egy adat nem szerepel egyértelműen, hagyd null-on, ne találj ki semmit. "
     "Az időszak a számla elszámolási (teljesítési) időszaka, nem a kiállítás vagy "
-    "fizetési határidő. A végösszeg a fizetendő bruttó összeg. "
+    "fizetési határidő. A felhasználási hely az a cím, ahol a szolgáltatást használják "
+    "(mérőhely / szolgáltatási cím), nem a levelezési vagy számlázási cím. A végösszeg a fizetendő bruttó összeg. "
     "A 'biztonsag' 0 és 1 közötti saját becslésed arról, mennyire megbízható az eredmény."
 )
 
@@ -26,6 +27,11 @@ class Szamla(BaseModel):
     vegosszeg: Decimal | None = Field(description="Fizetendő bruttó végösszeg")
     penznem: str = "HUF"
     szamlaszam: str | None = None
+    felhasznalasi_hely: str | None = Field(
+        default=None,
+        description="A felhasználási / szolgáltatási hely címe (irányítószám, város, utca, házszám), "
+        "nem a számlázási vagy a szolgáltató címe",
+    )
     biztonsag: float = Field(ge=0, le=1)
 
 

@@ -48,6 +48,7 @@ def process(
             osszeg=float(szamla.vegosszeg) if szamla.vegosszeg is not None else None,
             penznem=szamla.penznem,
             szamlaszam=szamla.szamlaszam,
+            hely=szamla.felhasznalasi_hely,
             biztonsag=szamla.biztonsag,
         )
         if szamla.vegosszeg is None or szamla.vegosszeg <= 0:

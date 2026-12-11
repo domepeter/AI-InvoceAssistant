@@ -8,6 +8,7 @@ COLUMNS = [
     ("datum_ig", "Időszak vége"),
     ("szolgaltato", "Szolgáltató"),
     ("tipus", "Típus"),
+    ("hely", "Felhasználási hely"),
     ("osszeg", "Összeg"),
     ("penznem", "Pénznem"),
     ("szamlaszam", "Számlaszám"),

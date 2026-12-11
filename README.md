@@ -19,6 +19,6 @@ uv run python main.py --in D:\szamlak --out D:\rendezett
   mappából, de csak a másolat bájtra pontos ellenőrzése után. Az `_ellenorzendo`
   fájlok és a `--dry-run` futás eredetijét nem törli.
 - Újrafuttatható: a már feldolgozott fájlokat (hash alapján) kihagyja.
-- Kimenet: `<out>\<év>\<típus>\...`, `<out>\_ellenorzendo\` (bizonytalan esetek),
+- Kimenet: `<out>\<felhasználási hely>\<év>\<típus>\...` (ismeretlen cím: `_ismeretlen_hely`), `<out>\_ellenorzendo\` (bizonytalan esetek),
   `<out>\szamlak.xlsx` (riport), `<out>\state.json` (feldolgozási állapot).
 - Szkennelt számlákhoz kell az OCR extra és a Tesseract program (hun+eng nyelvvel).

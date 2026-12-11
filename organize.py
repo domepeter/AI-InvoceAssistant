@@ -23,12 +23,31 @@ def _unique(path: Path) -> Path:
         n += 1
 
 
+UNKNOWN_PLACE = "_ismeretlen_hely"
+
+
+def place_folder(address: str | None) -> str:
+    """Az eltérő írásmódú, de azonos címek ugyanarra a mappanévre képződnek le."""
+    if not address or not address.strip():
+        return UNKNOWN_PLACE
+    s = address.casefold()
+    s = re.sub(r"magyarorsz[aá]g|\bhu\b|\bhungary\b", " ", s)
+    s = re.sub(r"\b(utca|u)\b\.?", "u", s)
+    s = re.sub(r"\b(hrsz|hsz|sz[aá]m)\b\.?", " ", s)
+    s = re.sub(r"[,;.\-/]+", " ", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    if not s:
+        return UNKNOWN_PLACE
+    return _safe(s.title())[:80]
+
+
 def target_path(out_root: Path, src: Path, s: Szamla) -> Path:
+    place = place_folder(s.felhasznalasi_hely)
     year = str(s.idoszak_tol.year) if s.idoszak_tol else "ismeretlen_ev"
     month = f"{s.idoszak_tol:%Y-%m}" if s.idoszak_tol else "ismeretlen"
     amount = f"{int(s.vegosszeg)}{_safe(s.penznem)}" if s.vegosszeg is not None else "ismeretlen"
     name = f"{month}_{_safe(s.szolgaltato)}_{amount}{src.suffix.lower()}"
-    return _unique(out_root / year / _safe(s.szamla_tipus) / name)
+    return _unique(out_root / place / year / _safe(s.szamla_tipus) / name)
 
 
 def review_path(out_root: Path, src: Path, file_hash: str) -> Path:
