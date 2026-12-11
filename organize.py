@@ -26,21 +26,39 @@ def _unique(path: Path) -> Path:
 UNKNOWN_PLACE = "_ismeretlen_hely"
 
 
+STREET_TYPES = {
+    "utca", "út", "útja", "tér", "körút", "köz", "sétány", "sor", "fasor",
+    "rakpart", "park", "dűlő", "liget", "lépcső", "híd", "udvar",
+}
+CITY_NOISE = {"budapest", "bp", "kerület", "ker", "magyarország"}
+
+
 def place_folder(address: str | None) -> str:
-    """Az eltérő írásmódú, de azonos címek ugyanarra a mappanévre képződnek le."""
+    """Csak az utcanév (típussal); az eltérő írásmódú, de azonos címek egy mappába kerülnek."""
     if not address or not address.strip():
         return UNKNOWN_PLACE
     s = address.casefold()
-    s = re.sub(r"magyarorsz[aá]g|\bhu\b|\bhungary\b", " ", s)
     s = re.sub(r"\b(utca|u)\b\.?", "utca", s)
+    s = re.sub(r"\bkrt\b\.?", "körút", s)
     s = re.sub(r"\b\d{4}\b", " ", s)  # irányítószám
     s = re.sub(r"\b\d+[a-z]?(/\w+)?\b\.?", " ", s)  # házszám
     s = re.sub(r"\b(hrsz|hsz|sz[aá]m|em|ajt[oó]|[ée]p)\b\.?", " ", s)
-    s = re.sub(r"[,;.\-/]+", " ", s)
-    s = re.sub(r"\s+", " ", s).strip()
-    if not s:
+
+    chosen = None
+    for segment in re.split(r"[,;]", s):
+        tokens = re.sub(r"[.\-/]+", " ", segment).split()
+        if any(t in STREET_TYPES for t in tokens):
+            chosen = tokens
+            break
+    if chosen is None:
+        chosen = re.sub(r"[,;.\-/]+", " ", s).split()
+    else:
+        end = max(i for i, t in enumerate(chosen) if t in STREET_TYPES)
+        chosen = chosen[: end + 1]
+    tokens = [t for t in chosen if t not in CITY_NOISE and not re.fullmatch(r"[ivxlc]+", t)]
+    if not tokens:
         return UNKNOWN_PLACE
-    return _safe(s.title())[:80]
+    return _safe(" ".join(tokens).title())[:80]
 
 
 def target_path(out_root: Path, src: Path, s: Szamla) -> Path:
