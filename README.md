@@ -15,6 +15,9 @@ uv run python main.py --in D:\szamlak --out D:\rendezett
 
 - `--dry-run`: csak kiírja, mit tenne (az LLM-et így is hívja).
 - `--limit N`: legfeljebb N új fájlt dolgoz fel (kis mintához).
+- `--delete-source`: a **sikeresen** feldolgozott számla eredetijét törli a bemeneti
+  mappából, de csak a másolat bájtra pontos ellenőrzése után. Az `_ellenorzendo`
+  fájlok és a `--dry-run` futás eredetijét nem törli.
 - Újrafuttatható: a már feldolgozott fájlokat (hash alapján) kihagyja.
 - Kimenet: `<out>\<év>\<típus>\...`, `<out>\_ellenorzendo\` (bizonytalan esetek),
   `<out>\szamlak.xlsx` (riport), `<out>\state.json` (feldolgozási állapot).

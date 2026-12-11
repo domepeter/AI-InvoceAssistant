@@ -22,7 +22,10 @@ def file_hash(path: Path) -> str:
     return h.hexdigest()
 
 
-def process(src: Path, out_root: Path, min_conf: float, dry_run: bool, digest: str) -> dict:
+def process(
+    src: Path, out_root: Path, min_conf: float, dry_run: bool, digest: str,
+    delete_source: bool = False,
+) -> dict:
     record = {"hash": digest, "forras": str(src), "status": "ok", "indok": ""}
     reasons = []
     szamla = None
@@ -68,6 +71,13 @@ def process(src: Path, out_root: Path, min_conf: float, dry_run: bool, digest: s
     record["cel"] = str(dst)
     if not dry_run:
         copy_file(src, dst)
+        # csak sikeres feldolgozás után, és csak ha a másolat bájtra azonos
+        if delete_source and record["status"] == "ok":
+            if file_hash(dst) == digest:
+                src.unlink()
+                record["forras_torolve"] = True
+            else:
+                record["indok"] = "a másolat ellenőrzése sikertelen, az eredeti megmaradt"
     return record
 
 
@@ -78,6 +88,10 @@ def main() -> None:
     parser.add_argument("--out", required=True, type=Path, help="kimeneti mappa")
     parser.add_argument("--dry-run", action="store_true", help="nem másol, nem ment")
     parser.add_argument("--limit", type=int, help="legfeljebb ennyi új fájl feldolgozása")
+    parser.add_argument(
+        "--delete-source", action="store_true",
+        help="a sikeresen feldolgozott számla eredetijének törlése a bemeneti mappából",
+    )
     parser.add_argument(
         "--min-confidence", type=float,
         default=float(os.getenv("SZAMLA_MIN_CONFIDENCE", "0.7")),
@@ -97,7 +111,9 @@ def main() -> None:
             continue
         if args.limit is not None and done >= args.limit:
             break
-        record = process(src, args.out, args.min_confidence, args.dry_run, digest)
+        record = process(
+            src, args.out, args.min_confidence, args.dry_run, digest, args.delete_source
+        )
         done += 1
         print(f"[{record['status']}] {src.name} -> {record['cel']} {record['indok']}")
         if not args.dry_run:
