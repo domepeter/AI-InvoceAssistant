@@ -94,6 +94,10 @@ def main() -> None:
         help="a sikeresen feldolgozott számla eredetijének törlése a bemeneti mappából",
     )
     parser.add_argument(
+        "--retry-review", action="store_true",
+        help="az 'ellenőrzendő' számlák újrafeldolgozása (újra LLM-hívással)",
+    )
+    parser.add_argument(
         "--min-confidence", type=float,
         default=float(os.getenv("SZAMLA_MIN_CONFIDENCE", "0.7")),
     )
@@ -112,8 +116,15 @@ def main() -> None:
             continue  # a kimeneti mappa tartalmát nem dolgozzuk fel újra
         digest = file_hash(src)
         prev = state.get(digest)
-        if prev and not Path(prev.get("cel", "")).is_file():
+        retry = args.retry_review and prev and prev.get("status") != "ok"
+        if prev and not retry and not Path(prev.get("cel", "")).is_file():
             print(f"[újrafeldolgozás] {src.name}: a korábbi cél hiányzik ({prev.get('cel', '?')})")
+            prev = None
+        if retry:
+            print(f"[újrapróbálás] {src.name}: korábban ellenőrzendő volt")
+            old = Path(prev.get("cel", ""))
+            if not args.dry_run and old.is_file():
+                old.unlink()  # a régi ellenőrzendő másolat helyét az új eredmény veszi át
             prev = None
         if prev:
             skipped += 1
