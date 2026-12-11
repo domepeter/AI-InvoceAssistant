@@ -111,9 +111,12 @@ def main() -> None:
         if src.resolve().is_relative_to(out_resolved):
             continue  # a kimeneti mappa tartalmát nem dolgozzuk fel újra
         digest = file_hash(src)
-        if digest in state:
+        prev = state.get(digest)
+        if prev and not Path(prev.get("cel", "")).is_file():
+            print(f"[újrafeldolgozás] {src.name}: a korábbi cél hiányzik ({prev.get('cel', '?')})")
+            prev = None
+        if prev:
             skipped += 1
-            prev = state[digest]
             print(f"[már feldolgozva] {src.name} -> {prev.get('cel', '?')} ({prev.get('status')})")
             if args.delete_source and not args.dry_run and prev.get("status") == "ok":
                 dst = Path(prev.get("cel", ""))
