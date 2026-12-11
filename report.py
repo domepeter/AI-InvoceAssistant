@@ -26,6 +26,7 @@ def _sheet(ws, rows: list[dict]) -> None:
     for row in rows:
         ws.append([row.get(key) for key, _ in COLUMNS])
     ws.freeze_panes = "A2"
+    ws.auto_filter.ref = ws.dimensions
     for idx, (key, label) in enumerate(COLUMNS, start=1):
         width = max([len(label)] + [len(str(r.get(key) or "")) for r in rows])
         ws.column_dimensions[ws.cell(row=1, column=idx).column_letter].width = min(width + 2, 60)
