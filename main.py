@@ -105,10 +105,23 @@ def main() -> None:
         state = json.loads(state_file.read_text(encoding="utf-8"))
 
     files = sorted(p for p in args.inp.rglob("*") if p.suffix.lower() in SUPPORTED)
-    done = 0
+    out_resolved = args.out.resolve()
+    done = skipped = 0
     for src in files:
+        if src.resolve().is_relative_to(out_resolved):
+            continue  # a kimeneti mappa tartalmát nem dolgozzuk fel újra
         digest = file_hash(src)
         if digest in state:
+            skipped += 1
+            prev = state[digest]
+            print(f"[már feldolgozva] {src.name} -> {prev.get('cel', '?')} ({prev.get('status')})")
+            if args.delete_source and not args.dry_run and prev.get("status") == "ok":
+                dst = Path(prev.get("cel", ""))
+                if dst.is_file() and file_hash(dst) == digest:
+                    src.unlink()
+                    print(f"  eredeti törölve: {src.name}")
+                else:
+                    print("  az eredeti megmaradt: a korábbi másolat nem található vagy eltér")
             continue
         if args.limit is not None and done >= args.limit:
             break
@@ -126,7 +139,7 @@ def main() -> None:
 
     if not args.dry_run and state:
         write_report(args.out / "szamlak.xlsx", list(state.values()))
-    print(f"Kész: {done} új fájl feldolgozva ({len(files)} talált).")
+    print(f"Kész: {done} új fájl feldolgozva, {skipped} már feldolgozott kihagyva ({len(files)} talált).")
 
 
 if __name__ == "__main__":
