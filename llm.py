@@ -6,6 +6,8 @@ from typing import Literal
 from langchain.chat_models import init_chat_model
 from pydantic import BaseModel, Field
 
+from streets import known_streets
+
 MAX_CHARS = 20000
 
 SYSTEM_PROMPT = (
@@ -47,8 +49,10 @@ def _get_extractor():
 
 
 def extract_invoice(text: str) -> Szamla:
+    streets = ", ".join(known_streets())
     messages = [
-        ("system", SYSTEM_PROMPT),
+        ("system", SYSTEM_PROMPT + f" A felhasználási hely csak ezen utcák egyike lehet: {streets}. "
+         "Válaszd azt, amelyik a számlán szerepel; ha egyik sem szerepel, hagyd null-on."),
         ("user", text[:MAX_CHARS]),
     ]
     return _get_extractor().invoke(messages)

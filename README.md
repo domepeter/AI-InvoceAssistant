@@ -23,3 +23,7 @@ uv run python main.py --in D:\szamlak --out D:\rendezett
 - Kimenet: `<out>\<utca>\<év>\<típus>\...` (ismeretlen cím: `_ismeretlen_hely`), `<out>\_ellenorzendo\` (bizonytalan esetek),
   `<out>\szamlak.xlsx` (riport), `<out>\state.json` (feldolgozási állapot).
 - Szkennelt számlákhoz kell az OCR extra és a Tesseract program (hun+eng nyelvvel).
+
+## Ismert utcák
+
+A felhasználási helyet az LLM a `SZAMLA_UTCAK` (.env, vesszővel elválasztva) listából választja; alapértelmezés: Kárpát, Ronyva, Regős, Szép, Tutaj utca. A mappanév a lista elemeiből készül.

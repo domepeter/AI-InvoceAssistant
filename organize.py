@@ -4,6 +4,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from llm import Szamla
+from streets import match_street
 
 REVIEW_DIR = "_ellenorzendo"
 
@@ -37,6 +38,9 @@ def place_folder(address: str | None) -> str:
     """Csak az utcanév (típussal); az eltérő írásmódú, de azonos címek egy mappába kerülnek."""
     if not address or not address.strip():
         return UNKNOWN_PLACE
+    known = match_street(address)
+    if known:
+        return _safe(known.title())[:80]
     s = address.casefold()
     s = re.sub(r"\b(utca|u)\b\.?", "utca", s)
     s = re.sub(r"\bkrt\b\.?", "körút", s)
