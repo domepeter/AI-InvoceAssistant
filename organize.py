@@ -32,8 +32,10 @@ def place_folder(address: str | None) -> str:
         return UNKNOWN_PLACE
     s = address.casefold()
     s = re.sub(r"magyarorsz[aá]g|\bhu\b|\bhungary\b", " ", s)
-    s = re.sub(r"\b(utca|u)\b\.?", "u", s)
-    s = re.sub(r"\b(hrsz|hsz|sz[aá]m)\b\.?", " ", s)
+    s = re.sub(r"\b(utca|u)\b\.?", "utca", s)
+    s = re.sub(r"\b\d{4}\b", " ", s)  # irányítószám
+    s = re.sub(r"\b\d+[a-z]?(/\w+)?\b\.?", " ", s)  # házszám
+    s = re.sub(r"\b(hrsz|hsz|sz[aá]m|em|ajt[oó]|[ée]p)\b\.?", " ", s)
     s = re.sub(r"[,;.\-/]+", " ", s)
     s = re.sub(r"\s+", " ", s).strip()
     if not s:

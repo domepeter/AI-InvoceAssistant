@@ -29,8 +29,8 @@ class Szamla(BaseModel):
     szamlaszam: str | None = None
     felhasznalasi_hely: str | None = Field(
         default=None,
-        description="A felhasználási / szolgáltatási hely címe (irányítószám, város, utca, házszám), "
-        "nem a számlázási vagy a szolgáltató címe",
+        description="A felhasználási / szolgáltatási hely utcájának neve az utca típusával "
+        "(pl. 'Példa utca'), irányítószám, város és házszám nélkül; nem a számlázási vagy a szolgáltató címe",
     )
     biztonsag: float = Field(ge=0, le=1)
 
