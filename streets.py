@@ -2,7 +2,7 @@ import os
 import re
 import unicodedata
 
-DEFAULT_STREETS = "Kárpát utca,Ronyva utca,Regős utca,Szép utca,Tutaj utca"
+DEFAULT_STREETS = "Kárpát,Ronyva,Regős,Szép,Tutaj"
 
 
 def known_streets() -> list[str]:
